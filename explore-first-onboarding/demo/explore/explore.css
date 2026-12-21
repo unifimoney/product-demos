@@ -1,0 +1,981 @@
+/* Explore-first onboarding demo. Layers on prism tokens (--color-*) from palettes.js and style.css. */
+
+:root {
+    --ink: #121613;
+    --ink-2: #4a524c;
+    --ink-3: #6b736d;
+    --line: #e6e9e6;
+    --surface: #ffffff;
+    --canvas: #f6f7f5;
+    --panel-dark: #151a16;
+    --on-primary: #0b0f0c;
+    --accent-on-dark: #a8d948;
+    /* Primary for text/links on white: darkened so small text clears 4.5:1 on every FI palette. */
+    /* Brand green for text, links, selected states and account accents (matches prism text-primary). */
+    --primary-ink: var(--color-primary);
+    /* Focus rings stay dark so keyboard focus is always visible (WCAG 2.4.7 / 1.4.11). */
+    --focus-ink: color-mix(in oklab, var(--color-primaryDark) 78%, black);
+    --action-blue: #4e80ee;
+    --primary-soft: color-mix(in oklab, var(--color-primary) 12%, white);
+    --tone-brokerage: var(--color-primary);
+    --tone-traditional: #c2410c;
+    --tone-rollover: #6d28d9;
+    --tone-crypto: #0f766e;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --radius-lg: 16px;
+    --radius-md: 12px;
+}
+
+html,
+body {
+    background: var(--canvas);
+}
+/* Keep focused fields clear of the sticky header. */
+html {
+    scroll-padding-top: 80px;
+}
+h1,
+h2,
+h3 {
+    text-wrap: balance;
+}
+button,
+a,
+label {
+    touch-action: manipulation;
+}
+
+/* style.css centers body as a flex row for the legacy shell; this demo owns its own layout. */
+body {
+    display: block;
+    color: var(--ink);
+    font-feature-settings: 'cv11', 'ss01';
+    -webkit-font-smoothing: antialiased;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+.num {
+    font-variant-numeric: tabular-nums;
+}
+
+.balance {
+    text-wrap: balance;
+}
+
+.ink-2 {
+    color: var(--ink-2);
+}
+.ink-3 {
+    color: var(--ink-3);
+}
+.text-primary-ink {
+    color: var(--primary-ink);
+}
+.bg-primary-soft {
+    background: var(--primary-soft);
+}
+.line {
+    border-color: var(--line);
+}
+.surface {
+    background: var(--surface);
+}
+.panel-dark {
+    background: var(--panel-dark);
+    color: #f3f5f2;
+}
+.accent-on-dark {
+    color: var(--accent-on-dark);
+}
+
+/* ---------- layout ---------- */
+.app-root {
+    width: 100%;
+    min-height: 100dvh;
+}
+.shell {
+    width: 100%;
+    max-width: 1080px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+@media (min-width: 760px) {
+    .shell {
+        padding-left: 32px;
+        padding-right: 32px;
+    }
+}
+.shell-narrow {
+    width: 100%;
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 16px;
+    padding-right: 16px;
+}
+.app-header {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: saturate(1.4) blur(8px);
+    border-bottom: 1px solid var(--line);
+    padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+}
+
+/* ---------- controls ---------- */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    transition:
+        background-color 140ms var(--ease-out),
+        transform 120ms var(--ease-out),
+        opacity 140ms;
+    -webkit-tap-highlight-color: transparent;
+}
+.btn:active {
+    transform: scale(0.98);
+}
+.btn[disabled],
+.btn[aria-disabled='true'] {
+    opacity: 0.45;
+    pointer-events: none;
+}
+.btn-primary {
+    background: var(--color-primary);
+    color: var(--on-primary);
+}
+/* Mobile money-movement action (Deposit / Contribute / Roll over funds / Buy). */
+.btn-action {
+    background: var(--action-blue);
+    color: #fff;
+}
+.btn-dark {
+    background: var(--ink);
+    color: #fff;
+}
+.btn-ghost {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--line);
+}
+.btn-on-tone {
+    background: #fff;
+    color: var(--ink);
+}
+.btn-tone-outline {
+    background: color-mix(in oklab, var(--tone-fg, #fff) 12%, transparent);
+    color: var(--tone-fg, #fff);
+    border: 1px solid color-mix(in oklab, var(--tone-fg, #fff) 45%, transparent);
+}
+@media (hover: hover) {
+    .btn-primary:hover {
+        background: color-mix(in oklab, var(--color-primary) 88%, black);
+    }
+    .btn-action:hover {
+        background: color-mix(in oklab, var(--action-blue) 88%, black);
+    }
+    .btn-dark:hover {
+        background: #000;
+    }
+    .btn-ghost:hover {
+        background: #f1f3f0;
+    }
+    .btn-tone-outline:hover {
+        background: rgba(255, 255, 255, 0.22);
+    }
+    .link:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+    }
+    .row-hover:hover {
+        background: #f8f9f7;
+    }
+}
+.link {
+    color: var(--primary-ink);
+    font-weight: 600;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ink);
+    outline-offset: 2px;
+    border-radius: 8px;
+}
+/* Headings receive programmatic focus on route change for screen readers; no visible ring. */
+[tabindex='-1']:focus,
+[tabindex='-1']:focus-visible {
+    outline: none;
+}
+.panel-dark :where(a, button):focus-visible {
+    outline-color: var(--accent-on-dark);
+}
+
+.field {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px 14px;
+    border: 1px solid #cfd5cf;
+    border-radius: 10px;
+    background: #fff;
+    font-size: 16px;
+    color: var(--ink);
+}
+.field:focus {
+    border-color: var(--focus-ink);
+    outline: none;
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--color-primary) 25%, transparent);
+}
+.field[aria-invalid='true'] {
+    border-color: #b42318;
+}
+.select-wrap {
+    position: relative;
+}
+.select-wrap select {
+    appearance: none;
+    padding-right: 44px;
+}
+.select-wrap svg {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--ink-3);
+}
+@media (forced-colors: active) {
+    .select-wrap select {
+        appearance: auto;
+    }
+    .select-wrap svg {
+        display: none;
+    }
+}
+.label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+.error {
+    color: #b42318;
+    font-size: 13px;
+    margin-top: 6px;
+}
+
+/* Choice cards for radio / checkbox groups */
+.choice {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px 16px;
+    min-height: 52px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: #fff;
+    cursor: pointer;
+    transition:
+        border-color 140ms,
+        background-color 140ms;
+}
+.choice:has(input:checked) {
+    border-color: var(--primary-ink);
+    background: var(--primary-soft);
+    box-shadow: inset 0 0 0 1px var(--primary-ink);
+}
+.choice:has(input:focus-visible) {
+    outline: 2px solid var(--focus-ink);
+    outline-offset: 2px;
+}
+.choice:has(input:disabled) {
+    cursor: not-allowed;
+    background: #f6f7f5;
+}
+.choice input {
+    accent-color: var(--primary-ink);
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex-shrink: 0;
+}
+.chip-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+.chip {
+    position: relative;
+}
+.chip input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    cursor: pointer;
+}
+.chip span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid #cfd5cf;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 500;
+}
+.chip input:checked + span {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+}
+.chip input:focus-visible + span {
+    outline: 2px solid var(--focus-ink);
+    outline-offset: 2px;
+}
+
+/* ---------- explore ---------- */
+.option {
+    position: relative;
+    width: 100%;
+    text-align: left;
+    padding: 16px 16px 16px 18px;
+    border-radius: 10px;
+    transition: background-color 160ms var(--ease-out);
+}
+.option[aria-pressed='true'] {
+    background: var(--primary-soft);
+}
+.option[aria-pressed='true']::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--color-primary);
+}
+@media (hover: hover) {
+    .option[aria-pressed='false']:hover {
+        background: #f6f7f5;
+    }
+}
+#product-panel {
+    scroll-margin-top: 72px;
+}
+/* Section rhythm: every section header row has the same height (the tallest control it may hold),
+   and content always starts 12px (mt-3) below it, so heading-to-content gaps match across sections. */
+.section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+}
+.section-head > h2 {
+    min-width: 0;
+}
+
+/* Brokerage & Crypto hero row: balance card and rotating card share one fixed height, so changing
+   slides, earnings lines or button labels never move the content below. Slides stack absolutely inside. */
+.hero-fixed {
+    height: 184px;
+}
+@media (min-width: 760px) {
+    .hero-fixed {
+        height: 200px;
+    }
+}
+
+/* Portfolio & transaction rows, matching prism dashboard.html behaviour. */
+.asset-row {
+    cursor: pointer;
+    transition: background-color 160ms;
+}
+@media (hover: hover) {
+    .asset-row:hover {
+        background: color-mix(in oklab, var(--tone) 8%, white);
+    }
+}
+.asset-icon {
+    color: var(--tone);
+}
+.asset-icon-sm svg {
+    width: 18px;
+    height: 18px;
+}
+.info-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: #e5e7eb;
+    color: #4b5563;
+    font-size: 10px;
+    font-weight: 700;
+    display: inline-grid;
+    place-items: center;
+}
+.status-pill {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+/* Funding path: shows where the money lands (bank → Cash → trades, or bank → portfolio). */
+.money-path {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 4px;
+}
+.money-node {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: #f1f3f0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    white-space: nowrap;
+}
+.money-node.is-dest {
+    background: var(--ink);
+    color: #fff;
+}
+
+/* App menu */
+.nav-item {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-2);
+}
+.nav-item[aria-current='page'] {
+    color: var(--ink);
+    background: #f1f3f0;
+}
+@media (hover: hover) {
+    .nav-item:hover {
+        color: var(--ink);
+    }
+    .menu-item:hover {
+        background: #f6f7f5;
+    }
+}
+.avatar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 4px;
+    border-radius: 999px;
+}
+.avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    background: var(--ink);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+.menu-pop {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 8px);
+    width: 280px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(16, 24, 16, 0.14);
+    overflow: hidden;
+    z-index: 40;
+}
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 40px;
+    padding: 0 16px;
+    font-size: 14px;
+}
+
+/* Mobile account switcher (2A): cards double as tabs; the next card peeks to signal more. */
+.peek-row {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Side padding lets the first and last cards centre too, so a neighbour always peeks on the side you can swipe to. */
+    padding: 10px 15vw 14px;
+}
+.peek-row::-webkit-scrollbar {
+    display: none;
+}
+.peek-card {
+    position: relative;
+    isolation: isolate;
+    flex: 0 0 72vw;
+    min-height: 132px;
+    scroll-snap-align: center;
+    /* Neighbours tuck under the focused card. */
+    margin-inline: -16px;
+    z-index: 1;
+    color: var(--tone-fg);
+    transform: scale(var(--peek-scale, 0.82));
+    filter: blur(var(--peek-blur, 2px));
+    transform-origin: center;
+    transition:
+        transform 160ms var(--ease-out),
+        filter 160ms var(--ease-out),
+        box-shadow 240ms var(--ease-out);
+    will-change: transform, filter;
+}
+[role='tablist'] > .peek-card:first-of-type {
+    margin-left: 0;
+}
+/* Every card keeps its account colour. */
+.peek-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: var(--tone-bg);
+    z-index: -1;
+}
+/* Correct from the first frame; JS only refines these values while swiping. */
+.peek-card.is-current {
+    z-index: 10;
+    transform: scale(var(--peek-scale, 1));
+    filter: blur(var(--peek-blur, 0px));
+    box-shadow: 0 10px 28px -10px color-mix(in oklab, var(--tone) 70%, transparent);
+}
+.peek-open {
+    filter: none;
+}
+.peek-open::before {
+    display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+    .peek-card {
+        filter: none;
+    }
+}
+.peek-open {
+    flex-basis: 48vw;
+    /* Narrower than account cards, so scaling pulls its edge in less; offset by the difference
+       ((72vw − 48vw) × 0.16 / 2 = 1.92vw) so it sits as far from the focused card as the other neighbours. */
+    margin-left: calc(-16px + 1.92vw) !important;
+    background: #fff;
+    justify-content: flex-start !important;
+    padding-left: 28px !important;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 2px dashed #b7beb8;
+}
+
+/* Learn: swipe row of covers on phones (next card peeks), 2-column grid from 760px. */
+.learn-row {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    /* Snap to the page gutter, not the scroller edge; otherwise snapped cards sit flush at x=0. */
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 2px 16px 4px;
+}
+.learn-row::-webkit-scrollbar {
+    display: none;
+}
+.learn-row > li {
+    flex: 0 0 68%;
+    scroll-snap-align: start;
+}
+@media (min-width: 760px) {
+    .learn-row {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+        /* Only reset the axis this component owns; a margin shorthand would wipe mt-* utilities. */
+        margin-left: 0;
+        margin-right: 0;
+        padding: 0;
+    }
+    .learn-row-3 {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Market indices: swipe row on phones (next card peeks), five equal columns from 760px. */
+.index-row {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    /* Snap to the page gutter, not the scroller edge; otherwise snapped cards sit flush at x=0. */
+    scroll-padding-inline: 16px;
+    scrollbar-width: none;
+    margin-left: -16px;
+    margin-right: -16px;
+    padding: 2px 16px 4px;
+}
+.index-row::-webkit-scrollbar {
+    display: none;
+}
+.index-row > li {
+    flex: 0 0 156px;
+    scroll-snap-align: start;
+}
+@media (min-width: 760px) {
+    .index-row {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        overflow: visible;
+        /* Only reset the axis this component owns; a margin shorthand would wipe mt-* utilities. */
+        margin-left: 0;
+        margin-right: 0;
+        padding: 0;
+    }
+}
+.up {
+    color: #067647;
+}
+.down {
+    color: #b42318;
+}
+.step-rule {
+    width: 24px;
+    height: 2px;
+    background: var(--color-primary);
+}
+
+/* ---------- tones (account colors) ---------- */
+.tone-brokerage {
+    --tone: var(--tone-brokerage);
+    /* Same as prism .bg-gradient-primary with white text, matching the current prism balance card. */
+    --tone-bg: linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) 25%, var(--color-secondary) 100%);
+    --tone-fg: #fff;
+}
+.tone-traditional {
+    --tone: var(--tone-traditional);
+}
+.tone-rollover {
+    --tone: var(--tone-rollover);
+}
+.tone-crypto {
+    --tone: var(--tone-crypto);
+}
+.tone-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--tone);
+    flex-shrink: 0;
+}
+[class*='tone-'] {
+    --tone-bg: linear-gradient(140deg, var(--tone) 0%, color-mix(in oklab, var(--tone) 78%, black) 100%);
+    --tone-fg: #fff;
+}
+.tone-brokerage,
+.tone-brokerage [class*='tone-'] {
+    --tone-bg: linear-gradient(to right, var(--color-primary) 0%, var(--color-primary) 25%, var(--color-secondary) 100%);
+    --tone-fg: #fff;
+}
+.tone-card {
+    background: var(--tone-bg);
+    color: var(--tone-fg);
+}
+.tone-card .text-white\/85,
+.peek-card .text-white\/85 {
+    color: color-mix(in oklab, var(--tone-fg) 85%, transparent);
+}
+.peek-card.text-white {
+    color: var(--tone-fg);
+}
+.tone-bar,
+.progress > span.tone-bar {
+    background: var(--tone);
+}
+.tone-edge {
+    box-shadow: inset 4px 0 0 var(--tone);
+}
+.tab[aria-selected='true'] {
+    color: var(--ink);
+    box-shadow: inset 0 -2px 0 var(--tone);
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.badge-new {
+    background: #e7f6ec;
+    color: #067647;
+}
+.badge-review {
+    background: #eef2f6;
+    color: #364152;
+}
+.badge-action {
+    background: #fef0c7;
+    color: #93370d;
+}
+.badge-draft {
+    background: #f2f4f7;
+    color: #344054;
+}
+
+.progress {
+    height: 6px;
+    background: #e6e9e6;
+    border-radius: 999px;
+    overflow: hidden;
+}
+.progress > span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-primary);
+    transition: width 320ms var(--ease-out);
+}
+
+/* Timeline */
+.timeline li {
+    position: relative;
+    padding-left: 32px;
+    padding-bottom: 20px;
+}
+.timeline li:last-child {
+    padding-bottom: 0;
+}
+.timeline li::before {
+    content: '';
+    position: absolute;
+    left: 9px;
+    top: 22px;
+    bottom: 2px;
+    width: 2px;
+    background: var(--line);
+}
+.timeline li:last-child::before {
+    display: none;
+}
+.timeline .dot {
+    position: absolute;
+    left: 0;
+    top: 1px;
+    width: 20px;
+    height: 20px;
+    border-radius: 999px;
+    display: grid;
+    place-items: center;
+    border: 2px solid #cfd5cf;
+    background: #fff;
+}
+.timeline .done .dot {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+}
+.timeline .current .dot {
+    border-color: var(--primary-ink);
+    box-shadow: 0 0 0 4px var(--primary-soft);
+}
+
+/* ---------- sheets (native <dialog>) ---------- */
+dialog.sheet {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 560px;
+    max-height: 88dvh;
+    padding: 0;
+    border: 0;
+    border-radius: 20px 20px 0 0;
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 -8px 40px rgba(16, 24, 16, 0.18);
+    overscroll-behavior: contain;
+}
+dialog.sheet[open] {
+    animation: sheet-in 260ms var(--ease-out);
+}
+dialog.sheet::backdrop {
+    background: rgba(12, 16, 13, 0.45);
+    animation: fade-in 200ms var(--ease-out);
+}
+@media (min-width: 760px) {
+    dialog.sheet {
+        margin: auto;
+        border-radius: 20px;
+    }
+    dialog.sheet[open] {
+        animation: pop-in 200ms var(--ease-out);
+    }
+}
+.sheet-body {
+    overflow-y: auto;
+    max-height: calc(88dvh - 64px);
+    overscroll-behavior: contain;
+    padding: 0 20px calc(20px + env(safe-area-inset-bottom));
+}
+
+/* ---------- motion ---------- */
+.view-enter {
+    animation: view-in 220ms var(--ease-out);
+}
+@keyframes view-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+@keyframes sheet-in {
+    from {
+        transform: translateY(24px);
+        opacity: 0.6;
+    }
+}
+@keyframes pop-in {
+    from {
+        transform: scale(0.97);
+        opacity: 0;
+    }
+}
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+.panel-swap {
+    animation: panel-in 200ms var(--ease-out);
+}
+@keyframes panel-in {
+    from {
+        opacity: 0;
+        transform: translateX(8px);
+    }
+}
+
+/* The single delight moment: the approval check draws itself once. */
+.check-draw path {
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+    animation: draw 520ms 120ms var(--ease-out) forwards;
+}
+@keyframes draw {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+.skeleton {
+    background: linear-gradient(90deg, #e2e6e1 0%, #eef0ed 50%, #e2e6e1 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s linear infinite;
+    border-radius: 10px;
+}
+@keyframes shimmer {
+    to {
+        background-position: -200% 0;
+    }
+}
+
+.toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 60;
+    max-width: calc(100% - 32px);
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.demo-fab {
+    position: fixed;
+    right: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 50;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px dashed #8a948c;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+.demo-box {
+    border: 1px dashed #8a948c;
+    border-radius: var(--radius-md);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 1ms !important;
+    }
+    .check-draw path {
+        stroke-dashoffset: 0;
+    }
+}

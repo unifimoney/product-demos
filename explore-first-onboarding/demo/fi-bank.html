@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+        <title>State Credit Union · Online Banking (demo)</title>
+        <link rel="icon" type="image/png" href="../images/scucu_logo.png" />
+        <link rel="stylesheet" href="../css/tailwind.css" />
+        <script src="explore/explore-data.js"></script>
+        <script src="../js/vendor/alpine.min.js" defer></script>
+        <style>
+            /* A deliberately different, bank-like look so the hand-off into Unifimoney reads as a separate product. */
+            :root {
+                --fi: #17325c;
+                --fi-ink: #0e1f3a;
+                --fi-soft: #eef2f8;
+                --line: #e3e7ee;
+            }
+            body {
+                background: #f4f6f9;
+                color: #121826;
+                -webkit-font-smoothing: antialiased;
+            }
+            [x-cloak] {
+                display: none !important;
+            }
+            .num {
+                font-variant-numeric: tabular-nums;
+            }
+            .card {
+                background: #fff;
+                border: 1px solid var(--line);
+                border-radius: 14px;
+            }
+            .fi-btn {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                min-height: 48px;
+                padding: 0 18px;
+                border-radius: 10px;
+                font-weight: 600;
+                background: var(--fi);
+                color: #fff;
+            }
+            button {
+                touch-action: manipulation;
+            }
+            .fi-btn:active {
+                transform: scale(0.98);
+            }
+            :where(a, button, select):focus-visible {
+                outline: 2px solid var(--fi);
+                outline-offset: 2px;
+            }
+            .tab-bar {
+                padding-bottom: env(safe-area-inset-bottom);
+            }
+            .handoff {
+                animation: fade 180ms ease-out;
+            }
+            @keyframes fade {
+                from {
+                    opacity: 0;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                .handoff {
+                    animation: none;
+                }
+            }
+        </style>
+    </head>
+    <body x-data="fiHome()">
+        <header class="bg-[var(--fi)] text-white" style="padding-top: env(safe-area-inset-top)">
+            <div class="mx-auto w-full max-w-[1040px] px-4 md:px-8 h-16 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <img src="../images/scucu_logo.png" alt="" width="36" height="36" class="h-9 w-9 rounded-[22%] bg-white object-cover" />
+                    <span class="font-semibold">State Credit Union</span>
+                </div>
+                <nav class="hidden md:flex items-center gap-6 text-sm text-white/85" aria-label="Online banking">
+                    <span class="text-white font-semibold">Home</span><span>Transfers</span><span>Bill pay</span><span>Cards</span><span>Help</span>
+                </nav>
+                <span class="text-sm text-white/85">Sign out</span>
+            </div>
+        </header>
+
+        <main class="mx-auto w-full max-w-[1040px] px-4 md:px-8 pt-6 pb-28 md:pb-12">
+            <h1 class="text-2xl font-bold">Good afternoon, <span x-text="state.user.firstName"></span></h1>
+            <p class="text-sm text-slate-600 mt-1">Demo online banking. All names and balances are made up.</p>
+
+            <div class="mt-6 grid gap-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+                <section class="card" aria-labelledby="accts-h">
+                    <h2 id="accts-h" class="px-5 pt-5 font-semibold">Accounts</h2>
+                    <ul class="mt-2 divide-y divide-[var(--line)]">
+                        <template x-for="a in UMX.FI.fundingAccounts" :key="a.id">
+                            <li class="flex items-center justify-between px-5 py-4">
+                                <div>
+                                    <p class="font-semibold" x-text="a.label"></p>
+                                    <p class="text-sm text-slate-500" x-text="'••' + a.mask"></p>
+                                </div>
+                                <p class="font-semibold num" x-text="UMX.money(a.balance)"></p>
+                            </li>
+                        </template>
+                    </ul>
+                </section>
+
+                <!-- Unifimoney widget -->
+                <section class="card overflow-hidden" aria-labelledby="widget-h">
+                    <div class="px-5 pt-5 flex items-center justify-between">
+                        <h2 id="widget-h" class="font-semibold">Investing</h2>
+                        <span class="text-xs text-slate-500 flex items-center gap-1">Powered by <img src="../images/unifimoney_logo.png" alt="Unifimoney" translate="no" width="49" height="12" class="h-3 w-auto" /></span>
+                    </div>
+                    <div class="px-5 pb-5 pt-3">
+                        <template x-if="widget.kind === 'explore'">
+                            <div>
+                                <p class="text-lg font-semibold leading-snug">Start investing alongside your credit union accounts</p>
+                                <p class="mt-1 text-sm text-slate-600">See stocks, IRAs and crypto, with markets and short reads. Nothing opens until you choose.</p>
+                            </div>
+                        </template>
+                        <template x-if="widget.kind === 'resume'">
+                            <div>
+                                <p class="text-lg font-semibold leading-snug" x-text="'Finish your ' + widget.account + ' application'"></p>
+                                <p class="mt-1 text-sm text-slate-600">Your progress is saved. Pick up where you left off.</p>
+                            </div>
+                        </template>
+                        <template x-if="widget.kind === 'status'">
+                            <div>
+                                <p class="text-lg font-semibold leading-snug" x-text="widget.account + ' application'"></p>
+                                <p class="mt-1 text-sm text-slate-600" x-text="widget.note"></p>
+                            </div>
+                        </template>
+                        <template x-if="widget.kind === 'value'">
+                            <div>
+                                <p class="text-sm text-slate-600">Total investments</p>
+                                <p class="text-2xl font-bold num" x-text="UMX.money(widget.total)"></p>
+                                <p class="mt-1 text-sm text-slate-600" x-text="widget.note"></p>
+                            </div>
+                        </template>
+                        <button class="fi-btn w-full mt-4" @click="launch()" x-text="widget.cta"></button>
+                    </div>
+                </section>
+            </div>
+
+            <section class="card mt-5 p-5" aria-labelledby="recent-h">
+                <h2 id="recent-h" class="font-semibold">Recent activity</h2>
+                <ul class="mt-3 text-sm divide-y divide-[var(--line)]">
+                    <li class="flex justify-between py-3"><span>Payroll deposit</span><span class="num text-emerald-700">+$2,140.00</span></li>
+                    <li class="flex justify-between py-3"><span>Grocery store</span><span class="num">−$86.42</span></li>
+                    <li class="flex justify-between py-3"><span>Electric utility</span><span class="num">−$112.30</span></li>
+                </ul>
+            </section>
+
+            <!-- Demo switch -->
+            <section class="mt-8 rounded-xl border border-dashed border-slate-400 p-4" aria-labelledby="demo-h">
+                <h2 id="demo-h" class="text-sm font-semibold text-slate-700">Demo · who is signing in?</h2>
+                <div class="mt-3 flex flex-col md:flex-row gap-3">
+                    <label class="sr-only" for="scenario">Scenario</label>
+                    <select id="scenario" class="min-h-[48px] rounded-lg border border-slate-300 bg-white px-3 flex-1" :value="state.scenario" @change="setScenario($event.target.value)">
+                        <template x-for="s in UMX.SCENARIOS" :key="s.id"><option :value="s.id" x-text="s.label + ' — ' + s.hint" :selected="state.scenario === s.id"></option></template>
+                    </select>
+                </div>
+            </section>
+        </main>
+
+        <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-[var(--line)] tab-bar" aria-label="Online banking">
+            <ul class="grid grid-cols-4 text-xs text-center">
+                <li class="py-3 font-semibold text-[var(--fi)]">Home</li>
+                <li class="py-3 text-slate-500">Transfers</li>
+                <li class="py-3 text-slate-500">Cards</li>
+                <li class="py-3 text-slate-500">More</li>
+            </ul>
+        </nav>
+
+        <!-- SSO hand-off -->
+        <div x-show="launching" x-cloak class="handoff fixed inset-0 z-50 bg-white grid place-items-center px-6" role="status" aria-live="polite">
+            <div class="text-center">
+                <img src="../images/scucu_logo.png" alt="" width="48" height="48" class="h-12 w-12 mx-auto rounded-[22%]" />
+                <p class="mt-4 font-semibold">Opening Investing…</p>
+                <p class="mt-1 text-sm text-slate-500">You’re staying signed in with State Credit Union.</p>
+            </div>
+        </div>
+
+        <script>
+            function fiHome() {
+                return {
+                    UMX: window.UMX,
+                    state: window.UMX.loadState(),
+                    launching: false,
+                    get widget() {
+                        const s = this.state
+                        const name = t => window.UMX.ACCOUNT_TYPES[t]?.name
+                        const open = s.accounts.filter(a => a.status === 'open')
+                        const app = s.application
+                        if (open.length) {
+                            const total = Math.round(open.reduce((sum, a) => sum + a.balance, 0) * 100) / 100
+                            const note = app && ['review', 'more_info', 'draft'].includes(app.status) ? `${name(app.account)} application in progress` : `${open.length} ${open.length === 1 ? 'account' : 'accounts'}`
+                            return { kind: 'value', total, note, cta: 'View investments' }
+                        }
+                        if (app?.status === 'draft') return { kind: 'resume', account: name(app.account), cta: 'Resume application' }
+                        if (app?.status === 'review') return { kind: 'status', account: name(app.account), note: 'In review. Most decisions take 1–2 business days.', cta: 'View status' }
+                        if (app?.status === 'more_info') return { kind: 'status', account: name(app.account), note: 'Action needed: check your email for a secure upload link.', cta: 'View status' }
+                        if (app?.status === 'declined') return { kind: 'status', account: name(app.account), note: 'We couldn’t approve this application.', cta: 'See options' }
+                        return { kind: 'explore', cta: 'Explore investing' }
+                    },
+                    setScenario(id) {
+                        this.state = window.UMX.createState(id)
+                        window.UMX.saveState(this.state)
+                    },
+                    launch() {
+                        this.launching = true
+                        setTimeout(() => (location.href = 'explore/index.html#/'), 450)
+                    },
+                }
+            }
+        </script>
+    </body>
+</html>
