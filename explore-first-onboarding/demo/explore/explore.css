@@ -962,6 +962,61 @@ dialog.sheet::backdrop {
     gap: 6px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
+/* Unifimoney's "leaving your credit union" notice keeps its own navy, whatever the FI theme. */
+.leave {
+    width: min(560px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: 12px;
+    background: #fff;
+    color: #121826;
+    font-size: 15px;
+    line-height: 1.55;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+.leave::backdrop {
+    background: rgba(14, 31, 58, 0.55);
+}
+.leave-body {
+    padding: 28px 24px;
+}
+.leave-shield {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: #f2f8ec;
+    color: #0a1350;
+}
+.leave-note {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 16px;
+    border-radius: 8px;
+    background: #f2f8ec;
+}
+.leave a {
+    color: #0a1350;
+    font-weight: 500;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+.leave-cta {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 20px;
+    border-radius: 6px;
+    background: #0a1350;
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+}
 .related-thumb {
     position: relative;
     flex-shrink: 0;

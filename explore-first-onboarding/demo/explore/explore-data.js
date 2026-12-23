@@ -7,6 +7,8 @@
  */
 ;(function () {
     const STORAGE_KEY = 'umxExploreDemo.v1'
+    // Set by the FI page on hand-off; the app shows the welcome notice until the visitor continues.
+    const HANDOFF_KEY = 'umxExploreDemo.handoff'
 
     const FI = {
         name: 'State Credit Union',
@@ -661,6 +663,7 @@
     }
 
     window.UMX = {
+        HANDOFF_KEY,
         FI,
         DEMO_USER,
         PRODUCTS,

@@ -319,6 +319,7 @@
                 }
                 this.quick = this.freshQuick()
                 this.loadCoinIcons()
+                if (sessionStorage.getItem(window.UMX.HANDOFF_KEY)) this.$nextTick(() => this.openSheet('welcomeNotice'))
                 // Only one video plays at a time.
                 document.addEventListener('play', event => this.pauseVideos(event.target), true)
                 window.addEventListener('hashchange', () => this.readRoute())
@@ -553,6 +554,14 @@
             },
             articleMeta(article) {
                 return `${article.category} · ${article.minutes} min ${article.video ? 'video' : 'read'}`
+            },
+            acceptWelcome() {
+                sessionStorage.removeItem(window.UMX.HANDOFF_KEY)
+                this.closeSheet('welcomeNotice')
+            },
+            declineWelcome() {
+                sessionStorage.removeItem(window.UMX.HANDOFF_KEY)
+                location.href = '../fi-bank.html'
             },
             pauseVideos(except) {
                 document.querySelectorAll('video').forEach(video => video !== except && video.pause())
