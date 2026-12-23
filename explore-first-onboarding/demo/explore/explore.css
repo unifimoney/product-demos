@@ -962,6 +962,20 @@ dialog.sheet::backdrop {
     gap: 6px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
+.related-thumb {
+    position: relative;
+    flex-shrink: 0;
+    width: 96px;
+    height: 64px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #e6e9e6;
+}
+.related-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
 .video-thumb::after {
     content: '▶';
     position: absolute;
