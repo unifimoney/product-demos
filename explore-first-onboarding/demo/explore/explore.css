@@ -962,6 +962,21 @@ dialog.sheet::backdrop {
     gap: 6px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
+.video-thumb::after {
+    content: '▶';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.65);
+    color: #fff;
+    font-size: 13px;
+    transform: translate(-50%, -50%);
+}
 .demo-box {
     border: 1px dashed #8a948c;
     border-radius: var(--radius-md);

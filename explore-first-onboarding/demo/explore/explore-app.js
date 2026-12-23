@@ -319,6 +319,8 @@
                 }
                 this.quick = this.freshQuick()
                 this.loadCoinIcons()
+                // Only one video plays at a time.
+                document.addEventListener('play', event => this.pauseVideos(event.target), true)
                 window.addEventListener('hashchange', () => this.readRoute())
                 this.readRoute()
                 // Rotating "Next step" card; holds while hovered/focused and never runs under reduced motion.
@@ -549,7 +551,14 @@
             closeSheet(ref) {
                 this.$refs[ref]?.close()
             },
+            articleMeta(article) {
+                return `${article.category} · ${article.minutes} min ${article.video ? 'video' : 'read'}`
+            },
+            pauseVideos(except) {
+                document.querySelectorAll('video').forEach(video => video !== except && video.pause())
+            },
             readArticle(article) {
+                this.pauseVideos()
                 this.openArticle = article
                 this.openSheet('articleSheet')
             },
@@ -1000,7 +1009,7 @@
                 const by = ids => ids.map(id => this.ARTICLES.find(a => a.id === id)).filter(Boolean)
                 if (type === 'crypto') return by(['a5', 'a7', 'a8'])
                 if (type === 'traditional' || type === 'rollover') return by(['a3', 'a4', 'a6'])
-                return by(['a1', 'a2', 'a6'])
+                return by(['a2', 'a1', 'a6'])
             },
             get stockRows() {
                 return TOP_STOCKS[this.stockList].slice(0, 5)

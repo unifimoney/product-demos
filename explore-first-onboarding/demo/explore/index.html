@@ -331,13 +331,24 @@
                                 <ul class="learn-row mt-3">
                                     <template x-for="(a, i) in ARTICLES" :key="a.id">
                                         <li :class="i >= 4 && 'md:hidden'">
-                                            <button class="w-full h-full text-left surface border line rounded-xl overflow-hidden row-hover flex flex-col" @click="readArticle(a)">
-                                                <img :src="a.cover" alt="" width="320" height="104" loading="lazy" class="w-full h-[104px] object-cover object-left bg-[#e6e9e6]" />
-                                                <span class="p-3.5 block">
-                                                    <span class="text-xs font-semibold text-primary-ink" x-text="a.category + ' · ' + a.minutes + ' min read'"></span>
-                                                    <span class="mt-1 block font-semibold leading-snug line-clamp-2" x-text="a.title"></span>
-                                                </span>
-                                            </button>
+                                            <template x-if="a.video">
+                                                <div class="w-full h-full surface border line rounded-xl overflow-hidden flex flex-col">
+                                                    <video class="w-full aspect-video bg-black" :src="a.video" :poster="a.cover" :aria-label="a.title" controls playsinline preload="none"></video>
+                                                    <button class="p-3.5 block w-full flex-1 text-left row-hover" @click="readArticle(a)">
+                                                        <span class="text-xs font-semibold text-primary-ink" x-text="articleMeta(a)"></span>
+                                                        <span class="mt-1 block font-semibold leading-snug line-clamp-2" x-text="a.title"></span>
+                                                    </button>
+                                                </div>
+                                            </template>
+                                            <template x-if="!a.video">
+                                                <button class="w-full h-full text-left surface border line rounded-xl overflow-hidden row-hover flex flex-col" @click="readArticle(a)">
+                                                    <img :src="a.cover" alt="" width="320" height="104" loading="lazy" class="w-full h-[104px] object-cover object-left bg-[#e6e9e6]" />
+                                                    <span class="p-3.5 block">
+                                                        <span class="text-xs font-semibold text-primary-ink" x-text="articleMeta(a)"></span>
+                                                        <span class="mt-1 block font-semibold leading-snug line-clamp-2" x-text="a.title"></span>
+                                                    </span>
+                                                </button>
+                                            </template>
                                         </li>
                                     </template>
                                 </ul>
@@ -398,15 +409,20 @@
 
                             <!-- Featured: first article in the current filter -->
                             <template x-for="a in learnArticles.slice(0, 1)" :key="'f' + a.id + learnCategory">
-                                <button class="mt-6 w-full text-left surface border line rounded-2xl overflow-hidden row-hover md:grid md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" @click="readArticle(a)">
-                                    <img :src="a.cover" alt="" width="640" height="280" class="w-full h-[180px] md:h-full md:min-h-[240px] object-cover object-left bg-[#e6e9e6]" />
-                                    <span class="block p-5 md:p-8 md:self-center">
-                                        <span class="text-xs font-semibold text-primary-ink" x-text="a.category + ' · ' + a.minutes + ' min read'"></span>
+                                <div class="mt-6 w-full surface border line rounded-2xl overflow-hidden md:grid md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
+                                    <template x-if="a.video">
+                                        <video class="w-full aspect-video md:self-center bg-black" :src="a.video" :poster="a.cover" :aria-label="a.title" controls playsinline preload="metadata"></video>
+                                    </template>
+                                    <template x-if="!a.video">
+                                        <img :src="a.cover" alt="" width="640" height="280" class="w-full h-[180px] md:h-full md:min-h-[240px] object-cover object-left bg-[#e6e9e6]" />
+                                    </template>
+                                    <button class="block w-full text-left p-5 md:p-8 md:self-center row-hover" @click="readArticle(a)">
+                                        <span class="text-xs font-semibold text-primary-ink" x-text="articleMeta(a)"></span>
                                         <span class="mt-2 block text-xl md:text-2xl font-bold leading-snug" x-text="a.title"></span>
                                         <span class="mt-2 block ink-2" x-text="a.dek"></span>
                                         <span class="mt-4 link text-sm">Read article<span x-html="icon('arrow-right', 'w-4 h-4')"></span></span>
-                                    </span>
-                                </button>
+                                    </button>
+                                </div>
                             </template>
 
                             <div class="section-head mt-10">
@@ -417,9 +433,11 @@
                                 <template x-for="a in learnArticles.slice(1)" :key="a.id + learnCategory">
                                     <li>
                                         <button class="w-full h-full text-left surface border line rounded-xl overflow-hidden row-hover flex" @click="readArticle(a)">
-                                            <img :src="a.cover" alt="" width="120" height="120" loading="lazy" class="w-[112px] md:w-[140px] shrink-0 object-cover object-left bg-[#e6e9e6]" />
+                                            <span class="relative w-[112px] md:w-[140px] shrink-0" :class="a.video && 'video-thumb'">
+                                                <img :src="a.cover" alt="" width="120" height="120" loading="lazy" class="w-full h-full object-cover bg-[#e6e9e6]" :class="!a.video && 'object-left'" />
+                                            </span>
                                             <span class="p-4 block min-w-0">
-                                                <span class="text-xs font-semibold text-primary-ink" x-text="a.category + ' · ' + a.minutes + ' min read'"></span>
+                                                <span class="text-xs font-semibold text-primary-ink" x-text="articleMeta(a)"></span>
                                                 <span class="mt-1 block font-semibold leading-snug" x-text="a.title"></span>
                                                 <span class="mt-1 block text-sm ink-2 line-clamp-2" x-text="a.dek"></span>
                                             </span>
@@ -481,7 +499,7 @@
                                         <li>
                                             <button class="w-full text-left flex items-center justify-between gap-3 surface border line rounded-xl p-4 row-hover" @click="readArticle(a)">
                                                 <span>
-                                                    <span class="block text-xs font-semibold text-primary-ink" x-text="a.category + ' · ' + a.minutes + ' min read'"></span>
+                                                    <span class="block text-xs font-semibold text-primary-ink" x-text="articleMeta(a)"></span>
                                                     <span class="block mt-1 font-semibold" x-text="a.title"></span>
                                                 </span>
                                                 <span class="ink-3" x-html="icon('chevron-right')"></span>
@@ -1674,13 +1692,24 @@
                             <ul class="learn-row learn-row-3 mt-3">
                                 <template x-for="a in dashArticles" :key="currentTab.type + a.id">
                                     <li>
-                                        <button class="w-full h-full text-left surface border line rounded-xl overflow-hidden row-hover flex flex-col" @click="readArticle(a)">
+                                        <template x-if="a.video">
+                                            <div class="w-full h-full surface border line rounded-xl overflow-hidden flex flex-col">
+                                                <video class="w-full aspect-video bg-black" :src="a.video" :poster="a.cover" :aria-label="a.title" controls playsinline preload="none"></video>
+                                                <button class="p-3.5 block w-full flex-1 text-left row-hover" @click="readArticle(a)">
+                                                    <span class="text-xs font-semibold text-primary-ink" x-text="articleMeta(a)"></span>
+                                                    <span class="mt-1 block font-semibold leading-snug line-clamp-2" x-text="a.title"></span>
+                                                </button>
+                                            </div>
+                                        </template>
+                                        <template x-if="!a.video">
+                                            <button class="w-full h-full text-left surface border line rounded-xl overflow-hidden row-hover flex flex-col" @click="readArticle(a)">
                                                 <img :src="a.cover" alt="" width="320" height="104" loading="lazy" class="w-full h-[104px] object-cover object-left bg-[#e6e9e6]" />
                                                 <span class="p-3.5 block">
-                                                    <span class="text-xs font-semibold text-primary-ink" x-text="a.category + ' · ' + a.minutes + ' min read'"></span>
+                                                    <span class="text-xs font-semibold text-primary-ink" x-text="articleMeta(a)"></span>
                                                     <span class="mt-1 block font-semibold leading-snug line-clamp-2" x-text="a.title"></span>
                                                 </span>
                                             </button>
+                                        </template>
                                     </li>
                                 </template>
                             </ul>
@@ -2114,12 +2143,15 @@
 
         <dialog class="sheet" x-ref="articleSheet" aria-labelledby="article-h" @click.self="closeSheet('articleSheet')" @close="openArticle = null">
             <div class="flex items-center justify-between px-5 h-16">
-                <p class="text-xs font-semibold text-primary-ink" x-text="openArticle ? openArticle.category + ' · ' + openArticle.minutes + ' min read' : ''"></p>
+                <p class="text-xs font-semibold text-primary-ink" x-text="openArticle ? articleMeta(openArticle) : ''"></p>
                 <button class="w-11 h-11 grid place-items-center rounded-full" @click="closeSheet('articleSheet')" aria-label="Close article" x-html="icon('x')"></button>
             </div>
             <article class="sheet-body" x-show="openArticle">
                 <h2 id="article-h" class="text-2xl font-bold leading-tight" x-text="openArticle?.title"></h2>
                 <p class="mt-2 ink-2" x-text="openArticle?.dek"></p>
+                <template x-if="openArticle?.video">
+                    <video class="mt-4 w-full aspect-video rounded-xl bg-black" :src="openArticle.video" :poster="openArticle.cover" :aria-label="openArticle.title" controls playsinline preload="metadata"></video>
+                </template>
                 <template x-for="(p, i) in openArticle?.body || []" :key="i">
                     <p class="mt-4 leading-relaxed" x-text="p"></p>
                 </template>

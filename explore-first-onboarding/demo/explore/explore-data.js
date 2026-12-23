@@ -258,31 +258,26 @@
     ]
 
     const ARTICLES = [
-        {
-            id: 'a1',
-            cover: '../../images/intronewui_mobile_4.png',
-            category: 'Basics',
-            minutes: 4,
-            title: 'Stocks, ETFs and funds: what’s the difference?',
-            dek: 'Three building blocks, and when each one makes sense.',
-            body: [
-                'A stock is a small piece of one company. Its value rises and falls with how that company is expected to do.',
-                'An ETF (exchange-traded fund) holds many stocks or bonds at once and trades during the day like a stock. One ETF can spread your money across hundreds of companies.',
-                'A mutual fund also pools many investments, but it is priced once a day. Target Date Funds are a type of fund built for a specific retirement year.',
-            ],
-        },
+        // The first article is the featured one on the Learn page.
         {
             id: 'a2',
-            cover: '../../images/intronewui_mobile_3.png',
+            cover: '../../videos/auto-invest.jpg',
+            video: '../../videos/auto-invest.mp4',
             category: 'Getting started',
-            minutes: 5,
-            title: 'Automated or self-directed: which fits you?',
-            dek: 'It comes down to how involved you want to be.',
-            body: [
-                'Self-directed investing suits people who enjoy research and want to choose each holding themselves.',
-                'Automated investing suits people who want a diversified portfolio without picking investments. You set the goal; the portfolio is managed and rebalanced for you.',
-                'Many people use both: automated for long-term goals, self-directed for a smaller amount they want to manage directly.',
-            ],
+            minutes: 1,
+            title: 'Auto-Invest: how it works',
+            dek: 'Your strategy, automatic trades.',
+            body: ['Answer a few questions and get a diversified ETF portfolio matched to your goal and risk level. It rebalances automatically.', 'Investing involves risk, including loss of principal.'],
+        },
+        {
+            id: 'a1',
+            cover: '../../videos/self-directed.jpg',
+            video: '../../videos/self-directed.mp4',
+            category: 'Basics',
+            minutes: 1,
+            title: 'Self-directed investing: how it works',
+            dek: 'You choose each trade.',
+            body: ['Research stocks and ETFs, build your portfolio, and place your own trades. You decide what to buy and when.', 'Investing involves risk, including loss of principal.'],
         },
         {
             id: 'a3',
