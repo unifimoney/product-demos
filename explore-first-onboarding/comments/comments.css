@@ -1,0 +1,217 @@
+.dc-fab {
+    position: fixed;
+    left: 16px;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    z-index: 45;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    background: #121613;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+@media (max-width: 767px) {
+    body:has(.tab-bar) .dc-fab {
+        bottom: calc(60px + env(safe-area-inset-bottom));
+    }
+}
+
+.dc-box {
+    padding: 20px;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    color: #121613;
+    font-size: 14px;
+    line-height: 1.45;
+    text-align: left;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.dc-panel {
+    width: min(440px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: auto;
+}
+
+.dc-panel::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+}
+
+.dc-box header,
+.dc-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dc-box header {
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.dc-box h2 {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.dc-close {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    font-size: 24px;
+}
+
+.dc-box label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.dc-box textarea,
+.dc-box input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #8a948c;
+    border-radius: 10px;
+    font: inherit;
+    font-size: 16px;
+}
+
+.dc-box input {
+    margin-bottom: 10px;
+}
+
+.dc-meta {
+    margin: 6px 0;
+    color: #5a625c;
+    font-size: 12px;
+}
+
+.dc-primary {
+    width: 100%;
+    min-height: 44px;
+    border-radius: 10px;
+    background: #121613;
+    color: #fff;
+    font-weight: 600;
+}
+
+.dc-panel ul {
+    list-style: none;
+    padding: 0;
+}
+
+.dc-panel li {
+    padding: 12px 0;
+    border-bottom: 1px solid #e6e9e6;
+}
+
+.dc-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.dc-link {
+    color: #166b5b;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.dc-box button:disabled {
+    opacity: 0.5;
+}
+
+.dc-actions .dc-link {
+    margin-left: auto;
+}
+
+.dc-resolve,
+.dc-reject {
+    min-height: 36px;
+    padding: 0 16px;
+    border: 1px solid #166b5b;
+    border-radius: 999px;
+    font-weight: 600;
+}
+
+.dc-resolve {
+    background: #166b5b;
+    color: #fff;
+}
+
+.dc-reject {
+    border-color: #b42318;
+    color: #b42318;
+}
+
+.dc-ui[hidden] {
+    display: none;
+}
+
+.dc-card {
+    position: fixed;
+    top: var(--dc-y);
+    left: var(--dc-x);
+    right: auto;
+    bottom: auto;
+    z-index: 57;
+    width: min(340px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    margin: 0;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 639px) {
+    .dc-card {
+        top: auto;
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        left: 12px;
+        width: auto;
+    }
+}
+
+.dc-pin {
+    position: fixed;
+    z-index: 44;
+    min-width: 30px;
+    height: 30px;
+    padding: 0 6px;
+    border: 2px solid #fff;
+    border-radius: 999px;
+    background: #c2410c;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 26px;
+    text-align: center;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.dc-draft {
+    z-index: 56;
+    pointer-events: none;
+}
+
+/* Long-press adds a comment, so it must not start a text selection or the iOS callout. */
+@media (pointer: coarse) {
+    body {
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-touch-callout: none;
+    }
+
+    input,
+    textarea,
+    .dc-box {
+        -webkit-user-select: text;
+        user-select: text;
+    }
+}
